@@ -63,7 +63,6 @@ struct GameInput
 
 	std::string GetShortInputDescription() const;
 };
-
 enum class GameBindings
 {
 	Min = 0,
@@ -94,6 +93,9 @@ constexpr int operator~(const GameBindings& value)
 	return static_cast<int>(value);
 }
 
+constexpr int GameControllerTriggerLeftInput = 1000 + SDL_CONTROLLER_AXIS_TRIGGERLEFT;
+constexpr int GameControllerTriggerRightInput = 1000 + SDL_CONTROLLER_AXIS_TRIGGERRIGHT;
+
 class options
 {
 public:
@@ -109,6 +111,7 @@ public:
 	static void InitPrimary();
 	static void InitSecondary();
 	static void uninit();
+	static void SaveNow();
 	static const std::string& GetSetting(const std::string& key, const std::string& defaultValue);
 	static void SetSetting(const std::string& key, const std::string& value);
 	static int get_int(LPCSTR lpValueName, int defaultValue);

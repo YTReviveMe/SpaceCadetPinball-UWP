@@ -11,6 +11,7 @@ bool high_score::ShowDialog = false;
 high_score_entry high_score::DlgData;
 std::vector<high_score_entry> high_score::ScoreQueue;
 high_score_struct high_score::highscore_table[5];
+static bool gHighScoreTextInputActive = false;
 
 int high_score::read()
 {
@@ -175,6 +176,8 @@ void high_score::RenderHighScoreDialog()
 					if (ImGui::IsWindowAppearing())
 					{
 						ImGui::SetKeyboardFocusHere(0);
+						SDL_StartTextInput();
+						gHighScoreTextInputActive = true;
 					}
 					if (ImGui::InputText("", DlgData.Entry.Name, IM_ARRAYSIZE(DlgData.Entry.Name),
 						ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll))
@@ -199,13 +202,27 @@ void high_score::RenderHighScoreDialog()
 			if (dlg_enter_name)
 			{
 				place_new_score_into(DlgData);
+				write();
+				options::SaveNow();
+			}
+			if (gHighScoreTextInputActive)
+			{
+				SDL_StopTextInput();
+				gHighScoreTextInputActive = false;
 			}
 			ImGui::CloseCurrentPopup();
 		}
 
 		ImGui::SameLine();
 		if (ImGui::Button(pb::get_rc_string(Msg::GenericCancel)))
+		{
+			if (gHighScoreTextInputActive)
+			{
+				SDL_StopTextInput();
+				gHighScoreTextInputActive = false;
+			}
 			ImGui::CloseCurrentPopup();
+		}
 
 		ImGui::SameLine();
 		if (ImGui::Button(pb::get_rc_string(Msg::HIGHSCORES_Clear)))
@@ -216,6 +233,8 @@ void high_score::RenderHighScoreDialog()
 			if (ImGui::Button(pb::get_rc_string(Msg::GenericOk), ImVec2(120, 0)))
 			{
 				clear_table();
+				write();
+				options::SaveNow();
 				ImGui::CloseCurrentPopup();
 			}
 			ImGui::SetItemDefaultFocus();
@@ -234,5 +253,10 @@ void high_score::RenderHighScoreDialog()
 		{
 			ShowDialog = true;
 		}
+	}
+	else if (gHighScoreTextInputActive)
+	{
+		SDL_StopTextInput();
+		gHighScoreTextInputActive = false;
 	}
 }

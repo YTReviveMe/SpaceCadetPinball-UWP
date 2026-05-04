@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{FAF64685-D11F-45A7-BE54-69D26192C034}</ProjectGuid>
+    <RootNamespace>SpaceCadetPinballUWP</RootNamespace>
+    <ProjectName>SpaceCadetPinballUWP</ProjectName>
+    <Keyword>Win32Proj</Keyword>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <MinimumVisualStudioVersion>14.0</MinimumVisualStudioVersion>
+    <AppContainerApplication>true</AppContainerApplication>
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.19041.0</WindowsTargetPlatformMinVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="SDLUWP.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <UsePinballSource Condition="'$(UsePinballSource)'==''">true</UsePinballSource>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
+    <PackageCertificateThumbprint>5D1C5CDDB76D4DA02E22B4881A0221B1BD5CC32E</PackageCertificateThumbprint>
+    <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+    <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
+    <GenerateTestArtifacts>True</GenerateTestArtifacts>
+    <AppxBundle>Always</AppxBundle>
+    <AppxBundlePlatforms>x64</AppxBundlePlatforms>
+    <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)bin\UWP\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\UWP\$(Platform)\$(Configuration)\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)bin\UWP\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\UWP\$(Platform)\$(Configuration)\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WINAPI_FAMILY=WINAPI_FAMILY_APP;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\SpaceCadetPinball;$(SDL2UwpIncludeDir);$(SDL2MixerUwpIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAsWinRT>true</CompileAsWinRT>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SDL2UwpLibDir);$(SDL2MixerUwpLibDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies Condition="'$(UsePinballSource)'=='true'">SDL2.lib;SDL2_mixer.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(UsePinballSource)'!='true'">SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WINAPI_FAMILY=WINAPI_FAMILY_APP;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\SpaceCadetPinball;$(SDL2UwpIncludeDir);$(SDL2MixerUwpIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAsWinRT>true</CompileAsWinRT>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SDL2UwpLibDir);$(SDL2MixerUwpLibDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies Condition="'$(UsePinballSource)'=='true'">SDL2.lib;SDL2_mixer.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(UsePinballSource)'!='true'">SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="pinball_uwp_main.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="sdl_smoke_test.cpp" Condition="'$(UsePinballSource)'!='true'" />
+    <ClCompile Include="uwp_main.cpp" />
+    <ClCompile Include="..\SpaceCadetPinball\control.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\DebugOverlay.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\EmbeddedData.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\font_selection.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\fullscrn.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\gdrv.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\GroupData.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\high_score.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_demo.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_draw.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_impl_sdl.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_impl_sdlrenderer.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_sdl.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_tables.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\imgui_widgets.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\loader.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\maths.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\midi.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\nudge.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\options.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\partman.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\pb.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\proj.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\render.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\score.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\Sound.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\SpaceCadetPinball.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TBall.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TBlocker.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TBumper.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TCircle.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TCollisionComponent.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TComponentGroup.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TDemo.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TDrain.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TEdgeManager.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TEdgeSegment.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TFlagSpinner.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TFlipper.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TFlipperEdge.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TGate.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\THole.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\timer.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TKickback.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TKickout.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TLight.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TLightBargraph.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TLightGroup.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TLightRollover.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TLine.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TOneway.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TPinballComponent.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TPinballTable.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TPlunger.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TPopupTarget.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TRamp.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\translations.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TRollover.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TSink.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TSoloTarget.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TSound.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TTableLayer.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TTextBox.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TTextBoxMessage.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TTimer.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TTripwire.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\TWall.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\winmain.cpp" Condition="'$(UsePinballSource)'=='true'" />
+    <ClCompile Include="..\SpaceCadetPinball\zdrv.cpp" Condition="'$(UsePinballSource)'=='true'" />
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\Square150x150Logo.png" />
+    <Image Include="Assets\Square44x44Logo.png" />
+    <Image Include="Assets\StoreLogo.png" />
+    <Image Include="Assets\SplashScreen.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="$(SDL2UwpBinDir)SDL2.dll" Condition="Exists('$(SDL2UwpBinDir)SDL2.dll')">
+      <Link>SDL2.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(SDL2UwpBinDir)*.dll" Exclude="$(SDL2UwpBinDir)SDL2.dll" Condition="Exists('$(SDL2UwpBinDir)SDL2.dll')">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(SDL2MixerUwpBinDir)SDL2_mixer.dll" Condition="Exists('$(SDL2MixerUwpBinDir)SDL2_mixer.dll')">
+      <Link>SDL2_mixer.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\external\freepats\freepats.cfg">
+      <Link>Assets\Timidity\freepats.cfg</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\external\freepats\Drum_000\**\*.pat">
+      <Link>Assets\Timidity\Drum_000\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\external\freepats\Tone_000\**\*.pat">
+      <Link>Assets\Timidity\Tone_000\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Pinball\.gitkeep" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="SpaceCadetPinballUWP_TemporaryKey.pfx" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

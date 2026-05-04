@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="UserMacros">
+    <SDL2UwpRoot Condition="'$(SDL2UwpRoot)'=='' and Exists('$(MSBuildThisFileDirectory)..\external\SDL2-uwp\lib\x64\SDL2.lib')">$(MSBuildThisFileDirectory)..\external\SDL2-uwp\</SDL2UwpRoot>
+    <SDL2UwpRoot Condition="'$(SDL2UwpRoot)'=='' and Exists('$(MSBuildThisFileDirectory)..\external\uwp-dep\x64\lib\SDL2.lib')">$(MSBuildThisFileDirectory)..\external\uwp-dep\x64\</SDL2UwpRoot>
+    <SDL2UwpRoot Condition="'$(SDL2UwpRoot)'==''">$(MSBuildThisFileDirectory)..\external\SDL2-uwp\</SDL2UwpRoot>
+    <SDL2MixerUwpRoot Condition="'$(SDL2MixerUwpRoot)'==''">$(MSBuildThisFileDirectory)..\external\SDL2_mixer-uwp\</SDL2MixerUwpRoot>
+    <SDL2UwpIncludeDir Condition="'$(SDL2UwpIncludeDir)'=='' and Exists('$(SDL2UwpRoot)include\SDL2\SDL.h')">$(SDL2UwpRoot)include\SDL2\</SDL2UwpIncludeDir>
+    <SDL2UwpIncludeDir Condition="'$(SDL2UwpIncludeDir)'==''">$(SDL2UwpRoot)include\</SDL2UwpIncludeDir>
+    <SDL2UwpLibDir Condition="'$(SDL2UwpLibDir)'=='' and Exists('$(SDL2UwpRoot)lib\SDL2.lib')">$(SDL2UwpRoot)lib\</SDL2UwpLibDir>
+    <SDL2UwpLibDir Condition="'$(SDL2UwpLibDir)'==''">$(SDL2UwpRoot)lib\x64\</SDL2UwpLibDir>
+    <SDL2UwpBinDir Condition="'$(SDL2UwpBinDir)'=='' and Exists('$(SDL2UwpRoot)bin\SDL2.dll')">$(SDL2UwpRoot)bin\</SDL2UwpBinDir>
+    <SDL2UwpBinDir Condition="'$(SDL2UwpBinDir)'==''">$(SDL2UwpRoot)bin\x64\</SDL2UwpBinDir>
+    <SDL2MixerUwpIncludeDir Condition="'$(SDL2MixerUwpIncludeDir)'==''">$(SDL2MixerUwpRoot)include\</SDL2MixerUwpIncludeDir>
+    <SDL2MixerUwpLibDir Condition="'$(SDL2MixerUwpLibDir)'==''">$(SDL2MixerUwpRoot)lib\x64\</SDL2MixerUwpLibDir>
+    <SDL2MixerUwpBinDir Condition="'$(SDL2MixerUwpBinDir)'==''">$(SDL2MixerUwpRoot)bin\x64\</SDL2MixerUwpBinDir>
+  </PropertyGroup>
+</Project>

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "winmain.h"
 
+#if !defined(WINAPI_FAMILY) || WINAPI_FAMILY != WINAPI_FAMILY_APP
 int main(int argc, char* argv[])
 {
 	std::string cmdLine;
@@ -13,15 +14,18 @@ int main(int argc, char* argv[])
 
 	return winmain::WinMain(cmdLine.c_str());
 }
+#endif
 
 #if _WIN32
 #include <windows.h>
 
+#if !defined(WINAPI_FAMILY) || WINAPI_FAMILY != WINAPI_FAMILY_APP
 // Windows subsystem main
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
 	return winmain::WinMain(lpCmdLine);
 }
+#endif
 
 // fopen to _wfopen adapter, for UTF-8 paths
 FILE* fopenu(const char* path, const char* opt)
