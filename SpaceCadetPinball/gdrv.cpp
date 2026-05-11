@@ -154,9 +154,24 @@ void gdrv_bitmap8::BlitToTexture()
 		&pitch
 	);
 	assertm(result == 0, "Updating non-streaming texture");
-	assertm(static_cast<unsigned>(pitch) == Width * sizeof(ColorRgba), "Padding on vScreen texture");
+	const auto srcPitch = Width * static_cast<int>(sizeof(ColorRgba));
+	assertm(pitch >= srcPitch, "Unexpected vScreen texture pitch");
 
-	std::memcpy(lockedPixels, BmpBufPtr1, Width * Height * sizeof(ColorRgba));
+	if (pitch == srcPitch)
+	{
+		std::memcpy(lockedPixels, BmpBufPtr1, static_cast<size_t>(srcPitch) * Height);
+	}
+	else
+	{
+		auto* dstBytes = reinterpret_cast<std::uint8_t*>(lockedPixels);
+		auto* srcBytes = reinterpret_cast<const std::uint8_t*>(BmpBufPtr1);
+		for (int y = 0; y < Height; ++y)
+		{
+			std::memcpy(dstBytes, srcBytes, srcPitch);
+			dstBytes += pitch;
+			srcBytes += srcPitch;
+		}
+	}
 
 	SDL_UnlockTexture(Texture);
 }

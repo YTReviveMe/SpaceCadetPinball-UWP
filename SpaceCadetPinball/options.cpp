@@ -26,14 +26,14 @@ optionsStruct options::Options
 			Msg::KEYMAPPER_FlipperL,
 			{InputTypes::Keyboard, SDLK_z},
 			{InputTypes::Mouse, SDL_BUTTON_LEFT},
-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_LEFTSHOULDER}
+			{InputTypes::GameController, GameControllerTriggerLeftInput}
 		},
 		{
 			"Right Flipper key",
 			Msg::KEYMAPPER_FlipperR,
 			{InputTypes::Keyboard, SDLK_SLASH},
 			{InputTypes::Mouse,SDL_BUTTON_RIGHT},
-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER}
+			{InputTypes::GameController, GameControllerTriggerRightInput}
 		},
 		{
 			"Plunger key",
@@ -68,7 +68,7 @@ optionsStruct options::Options
 			Msg::Menu1_New_Game,
 			{InputTypes::Keyboard, SDLK_F2},
 			{},
-			{}
+			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_Y}
 		},
 		{
 			"Toggle Pause",
@@ -110,22 +110,22 @@ optionsStruct options::Options
 			Msg::Menu1_ToggleShowMenu,
 			{InputTypes::Keyboard, SDLK_F9},
 			{},
-			{}
+			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_BACK}
 		},
 		{
 			"Exit",
 			Msg::Menu1_Exit,
 			{InputTypes::Keyboard, SDLK_ESCAPE},
 			{},
-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_BACK}
+			{}
 		},
 	},
 	{"Sounds", true},
-	{"Music", false},
+	{"Music", true},
 	{"FullScreen", false},
 	{"Players", 1},
 	{"Screen Resolution", -1},
-	{"UI Scale", 1.0f},
+	{"UI Scale", 1.85f},
 	{"Uniform scaling", true},
 	{"Linear Filtering", true},
 	{"Frames Per Second", DefFps},
@@ -192,6 +192,20 @@ void options::uninit()
 	{
 		opt->Save();
 	}
+	SaveNow();
+}
+
+void options::SaveNow()
+{
+	auto* ctx = ImGui::GetCurrentContext();
+	if (!ctx)
+		return;
+
+	auto* iniFilename = ctx->IO.IniFilename;
+	if (!iniFilename || !iniFilename[0])
+		return;
+
+	ImGui::SaveIniSettingsToDisk(iniFilename);
 }
 
 
@@ -257,6 +271,7 @@ void options::toggle(Menu1 uIDCheckItem)
 			midi::music_stop();
 		else
 			midi::music_play();
+		SaveNow();
 		return;
 	case Menu1::Show_Menu:
 		Options.ShowMenu ^= true;
@@ -577,7 +592,11 @@ std::string GameInput::GetShortInputDescription() const
 			keyName = "MButton" + std::to_string(Value);
 		break;
 	case InputTypes::GameController:
-		if (Value >= SDL_CONTROLLER_BUTTON_A && Value < std::min(static_cast<int>(SDL_CONTROLLER_BUTTON_MAX), 21))
+		if (Value == GameControllerTriggerLeftInput)
+			keyName = "LeftTrigger";
+		else if (Value == GameControllerTriggerRightInput)
+			keyName = "RightTrigger";
+		else if (Value >= SDL_CONTROLLER_BUTTON_A && Value < std::min(static_cast<int>(SDL_CONTROLLER_BUTTON_MAX), 21))
 			keyName = controllerButtons[Value];
 		else
 			keyName = "CButton" + std::to_string(Value);

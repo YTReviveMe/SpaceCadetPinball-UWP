@@ -120,16 +120,25 @@ inline FILE* fopenu(const char* path, const char* opt)
 }
 #endif
 
-// Platform specific data paths not found in SDL
-constexpr const char* PlatformDataPaths[2] = 
+// Platform specific data paths not found in SDL.
+#if defined(WINAPI_FAMILY) && WINAPI_FAMILY == WINAPI_FAMILY_APP
+constexpr const char* PlatformDataPaths[] =
 {
-	#ifdef _WIN32
+	"Assets\\Pinball\\",
 	nullptr
-	#else
+};
+#elif defined(_WIN32)
+constexpr const char* PlatformDataPaths[] =
+{
+	nullptr
+};
+#else
+constexpr const char* PlatformDataPaths[] =
+{
 	"/usr/local/share/SpaceCadetPinball/",
 	"/usr/share/SpaceCadetPinball/"
-	#endif
 };
+#endif
 
 constexpr float Pi = 3.14159265358979323846f;
 

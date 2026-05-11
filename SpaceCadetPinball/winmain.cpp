@@ -1,5 +1,9 @@
 #include "pch.h"
 #include "winmain.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include "control.h"
 #include "EmbeddedData.h"
@@ -13,6 +17,89 @@
 #include "font_selection.h"
 
 constexpr const char* winmain::Version;
+
+static int StartupFailure(const char* title, const char* message)
+{
+	pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, title, message);
+	return 1;
+}
+
+static bool IsUwpBuild()
+{
+#if defined(WINAPI_FAMILY) && WINAPI_FAMILY == WINAPI_FAMILY_APP
+	return true;
+#else
+	return false;
+#endif
+}
+
+#if defined(WINAPI_FAMILY) && WINAPI_FAMILY == WINAPI_FAMILY_APP
+static Windows::Foundation::EventRegistrationToken UwpBackRequestedToken{};
+static bool UwpBackRequestedHooked = false;
+
+static void InstallUwpBackRequestedHandler()
+{
+	if (!IsUwpBuild() || UwpBackRequestedHooked)
+		return;
+
+	try
+	{
+		auto navigationManager = Windows::UI::Core::SystemNavigationManager::GetForCurrentView();
+		if (navigationManager)
+		{
+			navigationManager->AppViewBackButtonVisibility = Windows::UI::Core::AppViewBackButtonVisibility::Visible;
+			UwpBackRequestedToken = navigationManager->BackRequested +=
+				ref new Windows::Foundation::EventHandler<Windows::UI::Core::BackRequestedEventArgs^>(
+					[](Platform::Object^, Windows::UI::Core::BackRequestedEventArgs^ args)
+					{
+						if (args)
+							args->Handled = true;
+					});
+			UwpBackRequestedHooked = true;
+		}
+	}
+	catch (Platform::Exception^)
+	{
+	}
+}
+
+static void RemoveUwpBackRequestedHandler()
+{
+	if (!UwpBackRequestedHooked)
+		return;
+
+	try
+	{
+		auto navigationManager = Windows::UI::Core::SystemNavigationManager::GetForCurrentView();
+		if (navigationManager)
+		{
+			navigationManager->BackRequested -= UwpBackRequestedToken;
+		}
+	}
+	catch (Platform::Exception^)
+	{
+	}
+
+	UwpBackRequestedHooked = false;
+}
+#else
+static void InstallUwpBackRequestedHandler() {}
+static void RemoveUwpBackRequestedHandler() {}
+#endif
+
+static void ApplyUwpControllerDefaults()
+{
+	if (!IsUwpBuild())
+		return;
+
+	options::Options.Key[~GameBindings::LeftFlipper].Inputs[2] =
+		{InputTypes::GameController, GameControllerTriggerLeftInput};
+	options::Options.Key[~GameBindings::RightFlipper].Inputs[2] =
+		{InputTypes::GameController, GameControllerTriggerRightInput};
+	options::Options.Key[~GameBindings::ToggleMenuDisplay].Inputs[2] =
+		{InputTypes::GameController, SDL_CONTROLLER_BUTTON_BACK};
+	options::Options.Key[~GameBindings::Exit].Inputs[2] = {};
+}
 
 SDL_Window* winmain::MainWindow = nullptr;
 SDL_Renderer* winmain::Renderer = nullptr;
@@ -64,29 +151,37 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	// SDL init
 	SDL_SetMainReady();
-	if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO |
-		SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0)
+	auto sdlInitFlags = SDL_INIT_TIMER | SDL_INIT_VIDEO | SDL_INIT_EVENTS |
+		SDL_INIT_AUDIO | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER;
+
+	if (SDL_Init(sdlInitFlags) < 0)
 	{
-		pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, "Could not initialize SDL2", SDL_GetError());
-		return 1;
+		return StartupFailure("Could not initialize SDL2", SDL_GetError());
 	}
 
 	pb::quickFlag = strstr(lpCmdLine, "-quick") != nullptr;
 
 	// SDL window
+	auto windowFlags = static_cast<Uint32>(SDL_WINDOW_RESIZABLE);
+	if (IsUwpBuild())
+		windowFlags = 0;
+	else
+		windowFlags |= static_cast<Uint32>(SDL_WINDOW_HIDDEN);
+
 	SDL_Window* window = SDL_CreateWindow
 	(
 		pb::get_rc_string(Msg::STRING139),
 		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
 		800, 556,
-		SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE
+		windowFlags
 	);
 	MainWindow = window;
 	if (!window)
 	{
-		pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create window", SDL_GetError());
-		return 1;
+		return StartupFailure("Could not create window", SDL_GetError());
 	}
+
+	InstallUwpBackRequestedHandler();
 
 	// If HW fails, fallback to SW SDL renderer.
 	SDL_Renderer* renderer = nullptr;
@@ -102,8 +197,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	}
 	if (!renderer)
 	{
-		pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create renderer", SDL_GetError());
-		return 1;
+		return StartupFailure("Could not create renderer", SDL_GetError());
 	}
 	SDL_RendererInfo rendererInfo{};
 	if (!SDL_GetRendererInfo(renderer, &rendererInfo))
@@ -118,6 +212,29 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	bool mixOpened = false, noAudio = strstr(lpCmdLine, "-noaudio") != nullptr;
 	if (!noAudio)
 	{
+		if (basePath)
+		{
+			auto timidityCfgPath = std::string(basePath) + "Assets\\Timidity\\freepats.cfg";
+			auto timidityCfgHandle = fopenu(timidityCfgPath.c_str(), "rb");
+			if (timidityCfgHandle)
+			{
+				fclose(timidityCfgHandle);
+				if (Mix_SetTimidityCfg(timidityCfgPath.c_str()) == 0)
+				{
+					printf("Using Timidity config: %s\n", timidityCfgPath.c_str());
+				}
+				else
+				{
+					printf("Failed to set Timidity config: %s\n", Mix_GetError());
+					SDL_ClearError();
+				}
+			}
+			else
+			{
+				printf("Timidity config not found at: %s\n", timidityCfgPath.c_str());
+			}
+		}
+
 		if ((Mix_Init(MIX_INIT_MID_Proxy) & MIX_INIT_MID_Proxy) == 0)
 		{
 			printf("Could not initialize SDL MIDI, music might not work.\nSDL Error: %s\n", SDL_GetError());
@@ -147,6 +264,19 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 			printf("Could not load game controller DB.\nSDL Error: %s\n", SDL_GetError());
 			SDL_ClearError();
 		}
+
+		for (int joystickIndex = 0; joystickIndex < SDL_NumJoysticks(); ++joystickIndex)
+		{
+			if (SDL_IsGameController(joystickIndex))
+			{
+				auto* controller = SDL_GameControllerOpen(joystickIndex);
+				if (!controller)
+				{
+					printf("Could not open game controller %d.\nSDL Error: %s\n", joystickIndex, SDL_GetError());
+					SDL_ClearError();
+				}
+			}
+		}
 	}
 
 	auto resetAllOptions = strstr(lpCmdLine, "-reset") != nullptr;
@@ -164,10 +294,12 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 		// First option initialization step: just load settings from .ini. Needs ImGui context.
 		options::InitPrimary();
+		ApplyUwpControllerDefaults();
 		if (resetAllOptions)
 		{
 			resetAllOptions = false;
 			options::ResetAllOptions();
+			ApplyUwpControllerDefaults();
 		}
 
 		if (!Options.FontFileName.V.empty())
@@ -201,18 +333,49 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		ImGui::StyleColorsDark();
 
 		ImGui_ImplSDL2_InitForSDLRenderer(window, Renderer);
-		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
+		io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+		io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 
-		// Data search order: WD, executable path, user pref path, platform specific paths.
-		std::vector<const char*> searchPaths
+		// Prefer user-supplied UWP assets before the standard desktop locations.
+		std::vector<std::string> searchPathStorage;
+		auto appendSearchPath = [&searchPathStorage](const std::string& path)
 		{
-			{
-				"",
-				basePath,
-				prefPath
-			}
+			if (std::find(searchPathStorage.begin(), searchPathStorage.end(), path) == searchPathStorage.end())
+				searchPathStorage.emplace_back(path);
 		};
-		searchPaths.insert(searchPaths.end(), std::begin(PlatformDataPaths), std::end(PlatformDataPaths));
+
+		if (IsUwpBuild())
+		{
+			appendSearchPath("E:\\Pinball3D\\");
+			if (prefPath)
+				appendSearchPath(prefPath);
+		}
+
+		appendSearchPath("");
+		if (basePath)
+			appendSearchPath(basePath);
+		if (!IsUwpBuild() && prefPath)
+			appendSearchPath(prefPath);
+
+		for (auto path : PlatformDataPaths)
+		{
+			if (!path)
+				continue;
+
+			if (basePath && path[0] != '\0' &&
+				path[0] != '\\' && path[0] != '/' &&
+				!(std::strlen(path) > 1 && path[1] == ':'))
+			{
+				appendSearchPath(std::string(basePath) + path);
+			}
+			appendSearchPath(path);
+		}
+		std::vector<const char*> searchPaths;
+		searchPaths.reserve(searchPathStorage.size());
+		for (const auto& path : searchPathStorage)
+		{
+			searchPaths.push_back(path.c_str());
+		}
 		pb::SelectDatFile(searchPaths);
 
 		// Second step: run updates that depend on .DAT file selection
@@ -228,16 +391,22 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		if (pb::init())
 		{
 			std::string message = "The .dat file is missing.\n"
-				"Make sure that the game data is present in any of the following locations:\n";
-			for (auto path : searchPaths)
+				"Add the game data files (*.DAT, *.WAV, *.MID) to one of these folders:\n";
+			if (IsUwpBuild())
 			{
-				if (path)
+				if (prefPath)
+					message += std::string(prefPath) + "\n";
+				message += "E:\\Pinball3D\\\n";
+			}
+			else
+			{
+				for (auto path : searchPaths)
 				{
-					message = message + (path[0] ? path : "working directory") + "\n";
+					if (path)
+						message = message + (path[0] ? path : "working directory") + "\n";
 				}
 			}
-			pb::ShowMessageBox(SDL_MESSAGEBOX_ERROR, "Could not load game data", message.c_str());
-			return 1;
+			return StartupFailure("Could not load game data", message.c_str());
 		}
 
 		fullscrn::init();
@@ -250,12 +419,13 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 			Options.FullScreen = true;
 		}
 
-		if (!Options.FullScreen)
+		if (!Options.FullScreen && !IsUwpBuild())
 		{
 			auto resInfo = &fullscrn::resolution_array[fullscrn::GetResolution()];
 			SDL_SetWindowSize(MainWindow, resInfo->TableWidth, resInfo->TableHeight);
 		}
-		SDL_ShowWindow(window);
+		if (IsUwpBuild())
+			Options.FullScreen = true;
 		fullscrn::set_screen_mode(Options.FullScreen);
 
 		if (strstr(lpCmdLine, "-demo"))
@@ -285,6 +455,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	SDL_free(basePath);
 	SDL_free(prefPath);
+	RemoveUwpBackRequestedHandler();
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
@@ -319,7 +490,9 @@ void winmain::MainLoop()
 			}
 		}
 
-		if (!ProcessWindowMessages() || bQuit)
+		if (!ProcessWindowMessages())
+			break;
+		if (bQuit)
 			break;
 
 		if (has_focus)
@@ -837,6 +1010,8 @@ void winmain::RenderUi()
 
 int winmain::event_handler(const SDL_Event* event)
 {
+	static bool triggerPressed[2]{};
+	constexpr Sint16 triggerThreshold = 16000;
 	auto inputDown = false;
 	switch (event->type)
 	{
@@ -1006,6 +1181,8 @@ int winmain::event_handler(const SDL_Event* event)
 			break;
 		case SDL_WINDOWEVENT_FOCUS_LOST:
 		case SDL_WINDOWEVENT_HIDDEN:
+			if (IsUwpBuild())
+				break;
 			activated = false;
 			fullscrn::activate(0);
 			Options.FullScreen = false;
@@ -1041,6 +1218,25 @@ int winmain::event_handler(const SDL_Event* event)
 		break;
 	case SDL_CONTROLLERBUTTONUP:
 		pb::InputUp({InputTypes::GameController, event->cbutton.button});
+		break;
+	case SDL_CONTROLLERAXISMOTION:
+		if (event->caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT ||
+			event->caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+		{
+			const auto triggerIndex = event->caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT ? 0 : 1;
+			const auto inputValue = event->caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT
+				? GameControllerTriggerLeftInput
+				: GameControllerTriggerRightInput;
+			const auto isPressed = event->caxis.value >= triggerThreshold;
+			if (isPressed != triggerPressed[triggerIndex])
+			{
+				triggerPressed[triggerIndex] = isPressed;
+				if (isPressed)
+					pb::InputDown({InputTypes::GameController, inputValue});
+				else
+					pb::InputUp({InputTypes::GameController, inputValue});
+			}
+		}
 		break;
 	default: ;
 	}

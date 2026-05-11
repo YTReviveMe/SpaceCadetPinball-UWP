@@ -300,3 +300,13 @@ _deps
 build.ninja
 # Build directory
 /build
+
+# UWP local game assets (user-supplied, not committed)
+/SpaceCadetPinballUWP/Assets/Pinball/*
+!/SpaceCadetPinballUWP/Assets/Pinball/.gitkeep
+
+# Local release note scratch file
+/release-notes.txt
+
+# Bootstrap/downloaded UWP dependency trees
+/external/
